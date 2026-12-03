@@ -558,13 +558,15 @@ function openQuestionModal(subject, existing) {
   let answerIdx = edit && type === 'qcm' ? existing.answer : 0;
   let answerSet = edit && type === 'multi' ? new Set(existing.answer || []) : new Set([0]);
   let vf = edit && type === 'vf' ? existing.answer : true;
+  let qText = edit ? existing.text : '';
+  let answerText = edit && type === 'libre' ? existing.answer : '';
   const subOptions = subject.subs || [];
 
   function body() {
     let html = '<div class="chips">' + Object.keys(QTYPES).map(t =>
       '<span class="chip' + (t === type ? ' on' : '') + '" data-t="' + t + '">' + QTYPES[t].icon + ' ' + QTYPES[t].label + '</span>'
     ).join('') + '</div>';
-    html += '<label class="fld">La question</label><textarea id="f-q" placeholder="Ex : Quelle est la capitale du Japon ?">' + esc(edit ? existing.text : '') + '</textarea>';
+    html += '<label class="fld">La question</label><textarea id="f-q" placeholder="Ex : Quelle est la capitale du Japon ?">' + esc(qText) + '</textarea>';
     if (subOptions.length) {
       html += '<label class="fld">Sous-matière</label><div class="chips">' +
         subOptions.map(x => '<span class="chip' + (x === sub ? ' on' : '') + '" data-sub="' + esc(x) + '">' + esc(x) + '</span>').join('') + '</div>';
@@ -586,7 +588,7 @@ function openQuestionModal(subject, existing) {
         '<span class="chip' + (vf === false ? ' on' : '') + '" data-vf="0">✖️ Faux</span></div>';
     } else {
       html += '<label class="fld">La réponse attendue</label>' +
-        '<input type="text" id="f-a" placeholder="Ex : Tokyo" value="' + esc(edit ? existing.answer : '') + '" />' +
+        '<input type="text" id="f-a" placeholder="Ex : Tokyo" value="' + esc(answerText) + '" />' +
         '<p class="sub mt">😊 Espaces, majuscules et ponctuation ignorés. S’il n’y a <b>que</b> des fautes d’orthographe, c’est compté juste (avec un rappel !).</p>';
     }
     return html;
@@ -599,7 +601,28 @@ function openQuestionModal(subject, existing) {
     '<button class="btn" id="m-save">' + (edit ? 'Enregistrer' : 'Ajouter ➕') + '</button></div>'
   );
 
-  function refresh() { $('#q-body').innerHTML = body(); bindBody(); }
+  // récupère ce qui est tapé avant de redessiner, pour ne rien perdre
+  function capture() {
+    const qt = $('#f-q');
+    if (qt) qText = qt.value;
+    const at = $('#f-a');
+    if (at) answerText = at.value;
+    const cs = $$('#q-body .f-choice');
+    if (cs.length === choices.length) choices = cs.map(inp => inp.value);
+    const marked = $$('#q-body input[name="ans"]');
+    if (marked.length) {
+      if (type === 'qcm') {
+        const gi = marked.findIndex(r => r.checked);
+        if (gi >= 0) answerIdx = gi;
+      } else {
+        const s = new Set();
+        marked.forEach((r, i) => { if (r.checked) s.add(i); });
+        if (s.size) answerSet = s;
+      }
+    }
+  }
+
+  function refresh() { capture(); $('#q-body').innerHTML = body(); bindBody(); }
 
   function bindBody() {
     $$('#q-body .chip[data-t]').forEach(c => c.addEventListener('click', () => { type = c.dataset.t; refresh(); }));
@@ -808,16 +831,18 @@ function viewQuiz() {
       '<button class="btn" data-ans="libre">OK</button></div>';
   }
 
-  return '<div class="progress-track"><div class="progress-fill" style="width:' + (session.idx / session.items.length * 100) + '%"></div></div>' +
+  return '<div class="quiz-tint" style="background:radial-gradient(700px 340px at 50% 0%,' + p.dot + '38, transparent 72%)">' +
+    '<div class="progress-track"><div class="progress-fill" style="width:' + (session.idx / session.items.length * 100) + '%"></div></div>' +
     '<div class="quiz-top">' +
       '<span class="type-badge ' + t.badge + '">' + t.icon + ' ' + t.label + '</span>' +
       '<span class="chip" style="cursor:default;background:' + p.grad + ';border:none">' + esc(subject.emoji) + ' ' + esc(subject.name) + (q.sub ? ' · ' + esc(q.sub) : '') + '</span>' +
       '<span class="sub" style="margin-left:auto">' + (session.idx + 1) + '/' + session.items.length + '</span>' +
     '</div>' +
-    '<div class="card qcard" id="qcard">' + esc(q.text) + '</div>' +
+    '<div class="card qcard" id="qcard" style="background:linear-gradient(rgba(23,11,46,0.45),rgba(23,11,46,0.45)),' + p.grad + ';border:none">' + esc(q.text) + '</div>' +
     '<div id="answer-zone">' + answerHtml + '</div>' +
     '<div id="feedback-zone"></div>' +
-    '<div class="center mt"><button class="btn ghost sm" id="quiz-quit">Quitter la révision</button></div>';
+    '<div class="center mt"><button class="btn ghost sm" id="quiz-quit">Quitter la révision</button></div>' +
+  '</div>';
 }
 
 function bindQuiz() {

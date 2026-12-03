@@ -177,6 +177,12 @@ select option { background: var(--card-solid); }
 .progress-track { height: 10px; border-radius: 6px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 12px 0; }
 .progress-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #ec4899, #f59e0b); border-radius: 6px; transition: width .4s ease; }
 .quiz-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.quiz-tint {
+  margin: -6px -14px 0; padding: 10px 14px 16px;
+  border-radius: 0 0 26px 26px;
+  animation: tintIn .4s ease;
+}
+@keyframes tintIn { from { opacity: 0; } to { opacity: 1; } }
 .type-badge {
   font-size: 0.75rem; font-weight: 800; letter-spacing: 0.4px; padding: 5px 11px; border-radius: 999px;
   background: linear-gradient(135deg, #06b6d4, #3b82f6); text-transform: uppercase;
@@ -218,15 +224,14 @@ select option { background: var(--card-solid); }
 @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
 /* ---------- sélecteur de compartiments ---------- */
-.box-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-@media (min-width: 480px) { .box-pick { grid-template-columns: repeat(7, 1fr); } }
+.box-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .box-cell {
-  border: 2px solid var(--line); border-radius: 14px; padding: 10px 4px; text-align: center;
-  cursor: pointer; background: rgba(255,255,255,0.05); transition: all .15s; user-select: none;
+  border: 2px solid var(--line); border-radius: 10px; padding: 7px 2px; text-align: center;
+  cursor: pointer; background: rgba(255,255,255,0.05); transition: all .15s; user-select: none; min-width: 0;
 }
-.box-cell .num { font-size: 1.2rem; font-weight: 800; }
-.box-cell .cnt { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-.box-cell.on { border-color: #fff; transform: scale(1.05); }
+.box-cell .num { font-size: 1rem; font-weight: 800; }
+.box-cell .cnt { font-size: 0.62rem; color: var(--muted); margin-top: 1px; }
+.box-cell.on { border-color: #fff; transform: scale(1.08); box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
 .box-cell.b1 { background: rgba(239, 83, 80, 0.18); } .box-cell.b1.on { border-color: #ef5350; }
 .box-cell.b2 { background: rgba(244, 136, 74, 0.18); } .box-cell.b2.on { border-color: #f4884a; }
 .box-cell.b3 { background: rgba(255, 202, 40, 0.15); } .box-cell.b3.on { border-color: #ffca28; }
